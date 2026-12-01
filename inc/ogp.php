@@ -96,39 +96,84 @@ function unitone_output_ogp_tags() {
 add_action( 'wp_head', 'unitone_output_ogp_tags' );
 
 /**
- * Delete old generated featured images.
+ * Delete old generated OGP images after the post's metadata has been saved.
  *
  * @param int $post_id Post ID.
  */
 function unitone_delete_old_generated_ogp_image( $post_id ) {
-	$ogp_image_id = get_post_meta( $post_id, 'unitone-ogp-image-id', true );
-	if ( ! $ogp_image_id ) {
+	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+		return;
+	}
+
+	$post = get_post( $post_id );
+	if ( ! $post || in_array( $post->post_type, array( 'attachment', 'revision' ), true ) || in_array( $post->post_status, array( 'auto-draft', 'trash' ), true ) ) {
 		return;
 	}
 
 	$attachments = get_children(
 		array(
-			'post_parent' => $post_id,
-			'post_type'   => 'attachment',
+			'post_parent'    => $post_id,
+			'post_type'      => 'attachment',
+			'post_mime_type' => 'image/png',
 		)
 	);
 
+	$title_pattern           = '/^unitone-generated-ogp-image-' . $post_id . '-\d+\z/';
 	$generated_ogp_image_ids = array();
 	foreach ( $attachments as $attachment ) {
-		if ( preg_match( '/^unitone-generated-ogp-image-(\d+)-(\d+)$/', $attachment->post_title ) ) {
+		if ( ! preg_match( $title_pattern, $attachment->post_title ) ) {
+			continue;
+		}
+
+		$file = get_attached_file( $attachment->ID, true );
+		// WordPress can append a numeric suffix when the generated filename already exists.
+		if ( $file && preg_match( '/^' . preg_quote( $attachment->post_title, '/' ) . '(?:-\d+)?\.png\z/', wp_basename( $file ) ) ) {
 			$generated_ogp_image_ids[] = $attachment->ID;
 		}
 	}
 
-	if ( $generated_ogp_image_ids ) {
-		rsort( $generated_ogp_image_ids );
-		array_shift( $generated_ogp_image_ids );
-		foreach ( $generated_ogp_image_ids as $attachment_id ) {
+	if ( count( $generated_ogp_image_ids ) < 2 ) {
+		return;
+	}
+
+	$latest_id    = max( $generated_ogp_image_ids );
+	$ogp_image_id = (int) get_post_meta( $post_id, 'unitone-ogp-image-id', true );
+	$post_types   = array_values( get_post_types() );
+	$post_status  = array_values( get_post_stati() );
+
+	foreach ( $generated_ogp_image_ids as $attachment_id ) {
+		if ( $latest_id === $attachment_id || $ogp_image_id === $attachment_id ) {
+			continue;
+		}
+
+		// Media library selections can reference an attachment from any post.
+		$references = get_posts(
+			array(
+				'post_type'     => $post_types,
+				'post_status'   => $post_status,
+				'fields'        => 'ids',
+				'numberposts'   => 1,
+				'cache_results' => false,
+				'meta_query'    => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Check only attachments eligible for deletion.
+					'relation' => 'OR',
+					array(
+						'key'   => 'unitone-ogp-image-id',
+						'value' => $attachment_id,
+					),
+					array(
+						'key'   => '_thumbnail_id',
+						'value' => $attachment_id,
+					),
+				),
+			)
+		);
+		if ( ! $references ) {
 			wp_delete_attachment( $attachment_id, false );
 		}
 	}
 }
-add_action( 'wp_insert_post', 'unitone_delete_old_generated_ogp_image' );
+// The REST posts controller saves the incoming metadata after wp_insert_post.
+add_action( 'wp_after_insert_post', 'unitone_delete_old_generated_ogp_image' );
 
 /**
  * Add global variables.

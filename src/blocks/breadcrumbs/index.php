@@ -71,6 +71,20 @@ function render_block_unitone_breadcrumbs( $attributes ) {
 		$_title = trim( $_title );
 		$_title = wp_kses( $_title, $allowed_html );
 
+		$link         = esc_url( $item['link'] ?? '' );
+		$aria_current = $is_last_item ? ' aria-current="page"' : '';
+
+		if ( '' !== $link ) {
+			$item_content = sprintf(
+				'<a itemscope itemtype="https://schema.org/Thing" itemprop="item" href="%1$s" itemid="%1$s"%2$s><span itemprop="name">%3$s</span></a>',
+				$link,
+				$aria_current,
+				$_title
+			);
+		} else {
+			$item_content = sprintf( '<span itemprop="name"%1$s>%2$s</span>', $aria_current, $_title );
+		}
+
 		$list_items [] = sprintf(
 			'<li
 				class="unitone-breadcrumbs__item"
@@ -78,21 +92,10 @@ function render_block_unitone_breadcrumbs( $attributes ) {
 				itemscope
 				itemtype="https://schema.org/ListItem"
 			>
-				<a
-					itemscope
-					itemtype="https://schema.org/Thing"
-					itemprop="item"
-					href="%1$s"
-					itemid="%1$s"
-					%2$s
-				>
-					<span itemprop="name">%3$s</span>
-				</a>
-				<meta itemprop="position" content="%4$s" />
+				%1$s
+				<meta itemprop="position" content="%2$d" />
 			</li>',
-			esc_url( $item['link'] ),
-			$is_last_item ? 'aria-current="page"' : '',
-			$_title,
+			$item_content,
 			$key + 1
 		);
 	}

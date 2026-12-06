@@ -131,10 +131,14 @@ add_action(
 					}
 
 					$convert_path_to_base64 = function ( $path ) {
-						$body   = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-						$finfo  = finfo_open( FILEINFO_MIME_TYPE );
-						$type   = finfo_file( $finfo, $path );
-						finfo_close( $finfo );
+						$body  = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+						$finfo = finfo_open( FILEINFO_MIME_TYPE );
+						$type  = finfo_file( $finfo, $path );
+
+						if ( is_resource( $finfo ) ) {
+							finfo_close( $finfo ); // phpcs:ignore Generic.PHP.DeprecatedFunctions.Deprecated -- Fileinfo resources on PHP 7.4 and 8.0 still need an explicit close.
+						}
+
 						$base64 = 'data:' . $type . ';base64,' . base64_encode( $body ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 						return $base64;
 					};
@@ -147,13 +151,13 @@ add_action(
 						$custom_logo_path = get_attached_file( $custom_logo_id );
 						$custom_logo_src  = wp_get_attachment_image_src( $custom_logo_id, 'full' );
 
-						if ( $custom_logo_path ) {
+						if ( $custom_logo_path && $custom_logo_src ) {
 							$base64      = $convert_path_to_base64( $custom_logo_path );
 							$custom_logo = sprintf(
 								'<image href="%1$s" xlink:href="%1$s" width="%2$d" height="%3$d" preserveAspectRatio="xMaxYMid meet" x="%4$d" y="%5$d" />',
 								esc_attr( $base64 ),
-								esc_attr( min( $custom_logo_max_width, $custom_logo_src[0] ) ),
-								esc_attr( min( $custom_logo_max_height, $custom_logo_src[1] ) ),
+								esc_attr( min( $custom_logo_max_width, $custom_logo_src[1] ) ),
+								esc_attr( min( $custom_logo_max_height, $custom_logo_src[2] ) ),
 								esc_attr( $width - $custom_logo_max_width - $padding * 1.5 ),
 								esc_attr( $height - $custom_logo_max_height - $padding * 1.5 )
 							);

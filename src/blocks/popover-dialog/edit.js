@@ -10,8 +10,6 @@ import { memo, useCallback } from '@wordpress/element';
 
 const MemoizedButtonBlockAppender = memo( ButtonBlockAppender );
 
-const TEMPLATE = [ [ 'core/paragraph' ] ];
-
 export default function ( { attributes, clientId } ) {
 	const { templateLock } = attributes;
 
@@ -33,7 +31,6 @@ export default function ( { attributes, clientId } ) {
 		} ),
 		{
 			templateLock,
-			template: TEMPLATE,
 			renderAppender: hasInnerBlocks ? undefined : renderAppender,
 		}
 	);

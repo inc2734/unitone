@@ -219,7 +219,6 @@ export default function ( props ) {
 		{
 			templateLock,
 			allowedBlocks,
-			template: [ [ 'unitone/slide' ], [ 'unitone/slide' ] ],
 			renderAppender: false,
 		}
 	);

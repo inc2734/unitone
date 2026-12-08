@@ -9,6 +9,10 @@ registerBlockType( 'unitone/timeline-dots-row', {
 	icon: {
 		src: icon,
 	},
+	template: [
+		[ 'unitone/timeline-dots-column', { type: 'aside' } ],
+		[ 'unitone/timeline-dots-column', { type: 'main' } ],
+	],
 	edit,
 	save,
 	deprecated,

@@ -71,9 +71,6 @@ export default function ( { attributes, isSelected, clientId, context } ) {
 
 	const innerBlocksProps = useInnerBlocksProps( blockProps, {
 		templateLock,
-		template: [
-			[ 'unitone/text', { unitone: { maxWidth: '100%', gap: '-1' } } ],
-		],
 		renderAppender: hasInnerBlocks ? undefined : renderAppender,
 	} );
 

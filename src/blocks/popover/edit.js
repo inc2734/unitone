@@ -25,33 +25,6 @@ import {
 
 import metadata from './block.json';
 
-const TEMPLATE = [
-	[
-		'unitone/popover-trigger',
-		{ lock: { move: true, remove: true } },
-		[
-			[
-				'core/buttons',
-				{},
-				[
-					[
-						'core/button',
-						{
-							text: __( 'Open popover', 'unitone' ),
-							tagName: 'button',
-						},
-					],
-				],
-			],
-		],
-	],
-	[
-		'unitone/popover-content',
-		{ lock: { move: true, remove: true } },
-		[ [ 'unitone/popover-dialog', {}, [ [ 'core/paragraph' ] ] ] ],
-	],
-];
-
 export default function ( { attributes, setAttributes, clientId } ) {
 	const { placement, templateLock } = attributes;
 
@@ -93,7 +66,6 @@ export default function ( { attributes, setAttributes, clientId } ) {
 	const innerBlocksProps = useInnerBlocksProps( blockProps, {
 		allowedBlocks: metadata.allowedBlocks,
 		templateLock,
-		template: TEMPLATE,
 		renderAppender: false,
 	} );
 

@@ -12,6 +12,10 @@ registerBlockType( 'unitone/responsive-switcher', {
 	icon: {
 		src: icon,
 	},
+	template: [
+		[ 'unitone/responsive-switcher-container', { viewport: 'desktop' } ],
+		[ 'unitone/responsive-switcher-container', { viewport: 'mobile' } ],
+	],
 	edit,
 	save,
 	deprecated,

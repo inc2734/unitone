@@ -8,6 +8,21 @@ registerBlockType( 'unitone/dialog-trigger', {
 	icon: {
 		src: icon,
 	},
+	template: [
+		[
+			'core/buttons',
+			{},
+			[
+				[
+					'core/button',
+					{
+						text: 'Open dialog',
+						tagName: 'button',
+					},
+				],
+			],
+		],
+	],
 	edit,
 	save,
 } );

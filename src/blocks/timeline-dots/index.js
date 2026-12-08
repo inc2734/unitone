@@ -12,6 +12,16 @@ registerBlockType( 'unitone/timeline-dots', {
 	icon: {
 		src: icon,
 	},
+	template: [
+		[
+			'unitone/timeline-dots-row',
+			{},
+			[
+				[ 'unitone/timeline-dots-column', { type: 'aside' } ],
+				[ 'unitone/timeline-dots-column', { type: 'main' } ],
+			],
+		],
+	],
 	edit,
 	save,
 	deprecated,

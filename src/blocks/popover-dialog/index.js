@@ -8,6 +8,7 @@ registerBlockType( 'unitone/popover-dialog', {
 	icon: {
 		src: icon,
 	},
+	template: [ [ 'core/paragraph' ] ],
 	edit,
 	save,
 } );

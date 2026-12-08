@@ -12,6 +12,7 @@ registerBlockType( 'unitone/slider', {
 	icon: {
 		src: icon,
 	},
+	template: [ [ 'unitone/slide' ], [ 'unitone/slide' ] ],
 	edit,
 	save,
 	deprecated,

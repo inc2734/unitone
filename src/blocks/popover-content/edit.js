@@ -37,7 +37,6 @@ import metadata from './block.json';
 
 const MemoizedButtonBlockAppender = memo( ButtonBlockAppender );
 
-const TEMPLATE = [ [ 'unitone/popover-dialog', {}, [ [ 'core/paragraph' ] ] ] ];
 const DEFAULT_POPOVER_OFFSET = 8;
 
 const getResolvedPixelValue = ( element, value ) => {
@@ -227,7 +226,6 @@ export default function ( { attributes, setAttributes, clientId } ) {
 	const innerBlocksProps = useInnerBlocksProps( blockProps, {
 		templateLock,
 		prioritizedInserterBlocks: [ 'unitone/popover-dialog' ],
-		template: TEMPLATE,
 		renderAppender: hasInnerBlocks ? undefined : renderAppender,
 	} );
 

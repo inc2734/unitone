@@ -11,7 +11,7 @@ import { __ } from '@wordpress/i18n';
 
 import { getPresetCssVarFromSlug } from '../../js/utils/preset';
 
-function Edit( { attributes, clientId, context, dotColor, setDotColor } ) {
+function Edit( { attributes, clientId, dotColor, setDotColor } ) {
 	const { allowedBlocks, templateLock } = attributes;
 
 	const blockProps = useBlockProps( {
@@ -31,17 +31,6 @@ function Edit( { attributes, clientId, context, dotColor, setDotColor } ) {
 			templateLock,
 			allowedBlocks,
 			renderAppender: false,
-			template: [
-				[
-					'unitone/timeline-dots-column',
-					{
-						type: 'aside',
-						nonentity:
-							'dot-main' === context[ 'unitone/column-layout' ],
-					},
-				],
-				[ 'unitone/timeline-dots-column', { type: 'main' } ],
-			],
 		}
 	);
 

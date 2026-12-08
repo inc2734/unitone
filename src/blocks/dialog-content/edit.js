@@ -23,22 +23,6 @@ import { __ } from '@wordpress/i18n';
 
 const MemoizedButtonBlockAppender = memo( ButtonBlockAppender );
 
-const TEMPLATE = [
-	[
-		'unitone/decorator',
-		{
-			backgroundColor: 'unitone-background',
-			textColor: 'unitone-text',
-			unitone: {
-				maxWidth: 'var(--wp--style--global--content-size)',
-				maxHeight: '80vh',
-				padding: '1s',
-				overflow: 'auto',
-			},
-		},
-	],
-];
-
 const getTriggerElement = ( element, variation ) => {
 	if ( ! element ) {
 		return null;
@@ -240,7 +224,6 @@ export default function ( { attributes, clientId, context } ) {
 
 	const innerBlocksProps = useInnerBlocksProps( blockProps, {
 		templateLock,
-		template: TEMPLATE,
 		renderAppender: hasInnerBlocks ? undefined : renderAppender,
 	} );
 

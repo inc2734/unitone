@@ -43,13 +43,6 @@ export default function ( { attributes, setAttributes, clientId } ) {
 		templateLock: 'all',
 		allowedBlocks,
 		renderAppender: false,
-		template: [
-			[
-				'unitone/responsive-switcher-container',
-				{ viewport: 'desktop' },
-			],
-			[ 'unitone/responsive-switcher-container', { viewport: 'mobile' } ],
-		],
 	} );
 
 	const dropdownMenuProps = useToolsPanelDropdownMenuProps();

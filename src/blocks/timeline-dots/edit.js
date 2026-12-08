@@ -59,28 +59,41 @@ function Edit( {
 	} = attributes;
 
 	const innerBlocks = useSelect(
-		( select ) =>
-			select( blockEditorStore ).getBlock( clientId )?.innerBlocks,
+		( select ) => select( blockEditorStore ).getBlocks( clientId ),
 		[ clientId ]
 	);
-	const innerBlocksLength = innerBlocks?.length;
+	const innerBlocksLength = innerBlocks.length;
 	const hasInnerBlocks = !! innerBlocksLength;
 
 	useEffect( () => {
 		setAttributes( { rows: String( innerBlocksLength ) } );
 	}, [ innerBlocksLength ] );
 
-	const { updateBlockAttributes } = useDispatch( blockEditorStore );
+	const { updateBlockAttributes, __unstableMarkNextChangeAsNotPersistent } =
+		useDispatch( blockEditorStore );
 
 	useEffect( () => {
-		innerBlocks.forEach( ( rowBlock ) => {
-			if ( !! rowBlock.innerBlocks[ 0 ]?.clientId ) {
-				updateBlockAttributes( rowBlock.innerBlocks[ 0 ].clientId, {
-					nonentity: 'dot-main' === columnLayout,
-				} );
-			}
-		} );
-	}, [ columnLayout ] );
+		const hideAside = 'dot-main' === columnLayout;
+		const asideColumnIds = innerBlocks
+			.map( ( row ) => row.innerBlocks[ 0 ] )
+			.filter(
+				( column ) =>
+					column?.name === 'unitone/timeline-dots-column' &&
+					column.attributes.nonentity !== hideAside
+			)
+			.map( ( column ) => column.clientId );
+
+		if ( asideColumnIds.length ) {
+			// The layout determines this saved attribute, so it needs no undo step.
+			__unstableMarkNextChangeAsNotPersistent( { history: 'ignore' } );
+			updateBlockAttributes( asideColumnIds, { nonentity: hideAside } );
+		}
+	}, [
+		columnLayout,
+		innerBlocks,
+		__unstableMarkNextChangeAsNotPersistent,
+		updateBlockAttributes,
+	] );
 
 	const blockProps = useBlockProps( {
 		className: clsx( 'unitone-timeline-dots', {
@@ -109,16 +122,6 @@ function Edit( {
 		templateLock,
 		allowedBlocks,
 		renderAppender: hasInnerBlocks ? undefined : renderAppender,
-		template: [
-			[
-				'unitone/timeline-dots-row',
-				{},
-				[
-					[ 'unitone/timeline-dots-column', { type: 'aside' } ],
-					[ 'unitone/timeline-dots-column', { type: 'main' } ],
-				],
-			],
-		],
 	} );
 
 	const dropdownMenuProps = useToolsPanelDropdownMenuProps();

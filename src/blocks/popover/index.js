@@ -1,4 +1,5 @@
 import { registerBlockType } from '@wordpress/blocks';
+import { __ } from '@wordpress/i18n';
 import { addFilter } from '@wordpress/hooks';
 
 import { withSpacingUIDirection } from '../../js/editor/hooks/dimensions/spacing-ui-direction';
@@ -14,6 +15,32 @@ registerBlockType( 'unitone/popover', {
 	icon: {
 		src: icon,
 	},
+	template: [
+		[
+			'unitone/popover-trigger',
+			{ lock: { move: true, remove: true } },
+			[
+				[
+					'core/buttons',
+					{},
+					[
+						[
+							'core/button',
+							{
+								text: __( 'Open popover', 'unitone' ),
+								tagName: 'button',
+							},
+						],
+					],
+				],
+			],
+		],
+		[
+			'unitone/popover-content',
+			{ lock: { move: true, remove: true } },
+			[ [ 'unitone/popover-dialog', {}, [ [ 'core/paragraph' ] ] ] ],
+		],
+	],
 	edit,
 	save,
 } );

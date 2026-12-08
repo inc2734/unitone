@@ -14,6 +14,9 @@ registerBlockType( 'unitone/accordion', {
 	icon: {
 		src: icon,
 	},
+	template: [
+		[ 'unitone/text', { unitone: { maxWidth: '100%', gap: '-1' } } ],
+	],
 	edit,
 	save,
 	deprecated,

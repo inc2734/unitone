@@ -34,21 +34,6 @@ export default function ( { attributes, clientId } ) {
 		{
 			allowedBlocks: metadata.allowedBlocks,
 			templateLock,
-			template: [
-				[
-					'core/buttons',
-					{},
-					[
-						[
-							'core/button',
-							{
-								text: 'Open dialog',
-								tagName: 'button',
-							},
-						],
-					],
-				],
-			],
 			renderAppender: hasInnerBlocks ? undefined : renderAppender,
 		}
 	);

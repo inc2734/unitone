@@ -7,7 +7,6 @@ import {
 
 import { useSelect } from '@wordpress/data';
 import { memo, useCallback } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
 
 import metadata from './block.json';
 
@@ -35,21 +34,6 @@ export default function ( { attributes, clientId } ) {
 		{
 			allowedBlocks: metadata.allowedBlocks,
 			templateLock,
-			template: [
-				[
-					'core/buttons',
-					{},
-					[
-						[
-							'core/button',
-							{
-								text: __( 'Open popover', 'unitone' ),
-								tagName: 'button',
-							},
-						],
-					],
-				],
-			],
 			renderAppender: hasInnerBlocks ? undefined : renderAppender,
 		}
 	);

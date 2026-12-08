@@ -6,4 +6,6 @@ module.exports = {
 			{ presets: [ '@wordpress/babel-preset-default' ] },
 		],
 	},
+	// parse5 and its entities dependency are ESM-only.
+	transformIgnorePatterns: [ '/node_modules/(?!parse5/|entities/)', '\\.pnp\\.[^\\/]+$' ],
 };

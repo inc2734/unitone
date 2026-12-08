@@ -5,14 +5,11 @@ module.exports = {
 			cascade: false,
 		} ),
 		require( 'cssnano' )( {
-			preset: [
-				'default',
-				{
-					calc: false,
-					convertValues: false,
-					mergeLonghand: false,
-				},
-			],
+			preset: require( 'cssnano/presets/default' ),
+			// Keep the browser targets used by cssnano 9.
+			browserslist: { query: 'defaults' },
+			// cssnano 10 cannot disable longhand merging independently.
+			disable: [ 'calc', 'convertValues', 'merge' ],
 		} ),
 	],
 };

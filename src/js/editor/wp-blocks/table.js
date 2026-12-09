@@ -30,6 +30,10 @@ const useBlockProps = createHigherOrderComponent( ( BlockListBlock ) => {
 	return ( props ) => {
 		const { attributes, name, wrapperProps } = props;
 
+		if ( 'core/table' !== name ) {
+			return <BlockListBlock { ...props } />;
+		}
+
 		const headerSectionColor = !! attributes?.unitone?.headerSectionColor
 			? getPresetCssVarFromSlug(
 					'color',

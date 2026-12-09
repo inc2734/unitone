@@ -1,7 +1,5 @@
 import { registerBlockType } from '@wordpress/blocks';
-import { store as blockEditorStore } from '@wordpress/block-editor';
 import { createHigherOrderComponent } from '@wordpress/compose';
-import { useSelect } from '@wordpress/data';
 import { addFilter } from '@wordpress/hooks';
 
 import icon from './icon';
@@ -25,10 +23,8 @@ registerBlockType( 'unitone/child-pages', {
 const withChildBlockAttributes = createHigherOrderComponent(
 	( BlockListBlock ) => {
 		return ( props ) => {
-			const { getBlock } = useSelect( blockEditorStore );
-
-			const block = getBlock( props.clientId );
-			if ( 'unitone/child-pages' !== block.name ) {
+			// The editor can render a default block before adding it to the store.
+			if ( 'unitone/child-pages' !== props.name ) {
 				return <BlockListBlock { ...props } />;
 			}
 

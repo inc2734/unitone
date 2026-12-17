@@ -137,7 +137,7 @@
 				{
 					"name": "Serif",
 					"slug": "serif",
-					"fontFamily": "'Times New Roman', 'Hiragino Mincho ProN', 'BIZ UDPMincho', 'MS PMincho', serif"
+					"fontFamily": "'Times New Roman', 'Hiragino Mincho ProN', 'BIZ UDPMincho Medium', 'BIZ UDPMincho', 'MS PMincho', serif"
 				},
 				{
 					"name": "Noto Sans JP",
@@ -192,10 +192,10 @@
 				{
 					"name": "BIZ UDPGothic",
 					"slug": "biz-udpgothic",
-					"fontFamily": "'BIZ UDPGothic', sans-serif",
+					"fontFamily": "'unitone BIZ UDPGothic', sans-serif",
 					"fontFace": [
 						{
-							"fontFamily": "'BIZ UDPGothic'",
+							"fontFamily": "'unitone BIZ UDPGothic'",
 							"fontWeight": "400",
 							"fontStyle": "normal",
 							"src": [
@@ -203,7 +203,7 @@
 							]
 						},
 						{
-							"fontFamily": "'BIZ UDPGothic'",
+							"fontFamily": "'unitone BIZ UDPGothic'",
 							"fontWeight": "700",
 							"fontStyle": "normal",
 							"src": [
@@ -215,10 +215,10 @@
 				{
 					"name": "BIZ UDPMincho",
 					"slug": "biz-udpmincho",
-					"fontFamily": "'BIZ UDPMincho', sans-serif",
+					"fontFamily": "'unitone BIZ UDPMincho', sans-serif",
 					"fontFace": [
 						{
-							"fontFamily": "'BIZ UDPMincho'",
+							"fontFamily": "'unitone BIZ UDPMincho'",
 							"fontWeight": "400",
 							"fontStyle": "normal",
 							"src": [
@@ -226,7 +226,7 @@
 							]
 						},
 						{
-							"fontFamily": "'BIZ UDPMincho'",
+							"fontFamily": "'unitone BIZ UDPMincho'",
 							"fontWeight": "700",
 							"fontStyle": "normal",
 							"src": [

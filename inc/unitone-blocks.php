@@ -39,7 +39,6 @@ function unitone_register_blocks() {
 	register_block_type( get_template_directory() . '/dist/blocks/responsive-grid' );
 	register_block_type( get_template_directory() . '/dist/blocks/responsive-grid-divided' );
 	register_block_type( get_template_directory() . '/dist/blocks/responsive-grid-divided-content' );
-	register_block_type( get_template_directory() . '/dist/blocks/responsive-image' );
 	register_block_type( get_template_directory() . '/dist/blocks/slide' );
 	register_block_type( get_template_directory() . '/dist/blocks/slider' );
 	register_block_type( get_template_directory() . '/dist/blocks/swiper' );
@@ -81,6 +80,7 @@ function unitone_register_blocks() {
 	require_once get_template_directory() . '/dist/blocks/child-pages/index.php';
 	require_once get_template_directory() . '/dist/blocks/dialog/index.php';
 	require_once get_template_directory() . '/dist/blocks/popover/index.php';
+	require_once get_template_directory() . '/dist/blocks/responsive-image/index.php';
 	require_once get_template_directory() . '/dist/blocks/responsive-switcher/index.php';
 	require_once get_template_directory() . '/dist/blocks/swiper-autoplay-control/index.php';
 	require_once get_template_directory() . '/dist/blocks/tab-panel/index.php';

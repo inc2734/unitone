@@ -30,12 +30,21 @@ function unitone_theme_scripts() {
 		filemtime( get_theme_file_path( 'dist/css/app/app.css' ) )
 	);
 
-	wp_enqueue_style(
+	$file = 'dist/css/app/global-styles.css';
+	$path = get_theme_file_path( $file );
+	$css  = is_readable( $path ) ? file_get_contents( $path ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+
+	$registered = wp_register_style(
 		'unitone-global-styles',
-		get_theme_file_uri( 'dist/css/app/global-styles.css' ),
+		false === $css ? get_theme_file_uri( $file ) : false,
 		array( 'global-styles' ),
-		filemtime( get_theme_file_path( 'dist/css/app/global-styles.css' ) )
+		is_file( $path ) ? filemtime( $path ) : false
 	);
+	wp_enqueue_style( 'unitone-global-styles' );
+
+	if ( $registered && false !== $css ) {
+		wp_add_inline_style( 'unitone-global-styles', $css );
+	}
 }
 add_action( 'wp_enqueue_scripts', 'unitone_theme_scripts', 9 );
 

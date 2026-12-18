@@ -141,6 +141,20 @@ const initializePageState = () => {
 	window.addEventListener(
 		'load',
 		() => {
+			const animation = document.querySelector(
+				'.unitone-loading-animation'
+			);
+			if ( animation ) {
+				const [ start ] = window.performance.getEntriesByName(
+					'unitone-loading-animation-start',
+					'mark'
+				);
+				if ( start ) {
+					const elapsed = window.performance.now() - start.startTime;
+					animation.style.transitionDelay = `max(0s, var(--unitone--transition-delay) - ${ elapsed }ms)`;
+				}
+			}
+
 			document.body.classList.remove( 'unitone-page-loaded:false' );
 			document.body.classList.add( 'unitone-page-loaded:true' );
 		},

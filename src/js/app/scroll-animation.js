@@ -1,3 +1,22 @@
+function fireScrollAnimations( entries, observer ) {
+	entries.forEach( ( { target, isIntersecting } ) => {
+		if ( ! isIntersecting ) {
+			return;
+		}
+
+		observer.unobserve( target );
+		const type = target.getAttribute( 'data-unitone-scroll-animation' );
+		if ( ! type || type.split( /\s+/ ).includes( '-fired' ) ) {
+			return;
+		}
+
+		target.setAttribute(
+			'data-unitone-scroll-animation',
+			`${ type } -fired`
+		);
+	} );
+}
+
 export default function initScrollAnimationFeatures() {
 	const parallaxTargets = Array.from(
 		document.querySelectorAll( '[data-unitone-parallax]' )
@@ -164,45 +183,33 @@ export default function initScrollAnimationFeatures() {
 		}
 	}
 
+	const scrollObservers = new Map();
 	document
 		.querySelectorAll( '[data-unitone-scroll-animation]' )
 		.forEach( ( target ) => {
-			const rootMargin = target.getAttribute(
-				'data-unitone-scroll-animation-root-margin'
-			);
-			const threshold = target.getAttribute(
+			const rootMargin =
+				target.getAttribute(
+					'data-unitone-scroll-animation-root-margin'
+				) || '0px';
+			const thresholdValue = target.getAttribute(
 				'data-unitone-scroll-animation-threshold'
 			);
+			const threshold = thresholdValue
+				? thresholdValue
+						.split( ',' )
+						.map( ( value ) => parseFloat( value ) )
+						.sort( ( a, b ) => a - b )
+				: [ 0.25 ];
+			const key = `${ rootMargin }|${ threshold.join( ',' ) }`;
 
-			const observer = new IntersectionObserver(
-				( entries ) => {
-					entries.forEach( ( entry ) => {
-						if ( ! entry.isIntersecting ) {
-							return;
-						}
-
-						const currentTarget = entry.target;
-						const type = currentTarget.getAttribute(
-							'data-unitone-scroll-animation'
-						);
-
-						currentTarget.setAttribute(
-							'data-unitone-scroll-animation',
-							`${ type } -fired`
-						);
-
-						observer.unobserve( currentTarget );
-					} );
-				},
-				{
-					rootMargin: rootMargin || '0px',
-					threshold: threshold
-						? threshold
-								.split( ',' )
-								.map( ( value ) => parseFloat( value.trim() ) )
-						: [ 0.25 ],
-				}
-			);
+			let observer = scrollObservers.get( key );
+			if ( ! observer ) {
+				observer = new IntersectionObserver( fireScrollAnimations, {
+					rootMargin,
+					threshold,
+				} );
+				scrollObservers.set( key, observer );
+			}
 
 			observer.observe( target );
 		} );

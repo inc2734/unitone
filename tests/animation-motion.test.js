@@ -37,6 +37,57 @@ afterEach( () => {
 
 const target = () => document.querySelector( '[data-unitone-parallax]' );
 
+it( 'shares scroll observers by effective margin and thresholds', () => {
+	document.body.innerHTML = `
+		<div data-unitone-scroll-animation="fade-in"></div>
+		<div data-unitone-scroll-animation="fade-in" data-unitone-scroll-animation-root-margin="0px" data-unitone-scroll-animation-threshold="0.250"></div>
+		<div data-unitone-scroll-animation="fade-in" data-unitone-scroll-animation-threshold="0.5, 0.25"></div>
+		<div data-unitone-scroll-animation="fade-in" data-unitone-scroll-animation-threshold=".25,.5"></div>
+		<div data-unitone-scroll-animation="fade-in" data-unitone-scroll-animation-root-margin="20px"></div>`;
+	initScrollAnimationFeatures();
+
+	const { calls, results } = window.IntersectionObserver.mock;
+	expect( calls.map( ( [ , options ] ) => options ) ).toEqual( [
+		{ rootMargin: '0px', threshold: [ 0.25 ] },
+		{ rootMargin: '0px', threshold: [ 0.25, 0.5 ] },
+		{ rootMargin: '20px', threshold: [ 0.25 ] },
+	] );
+	const [ a, b, c, d, e ] = document.body.children;
+	expect( results[ 0 ].value.observe.mock.calls ).toEqual( [ [ a ], [ b ] ] );
+	expect( results[ 1 ].value.observe.mock.calls ).toEqual( [ [ c ], [ d ] ] );
+	expect( results[ 2 ].value.observe.mock.calls ).toEqual( [ [ e ] ] );
+} );
+
+it( 'fires intersecting targets once and keeps observing the others', () => {
+	document.body.innerHTML = `
+		<div data-unitone-scroll-animation="fade-in"></div>
+		<div data-unitone-scroll-animation="fade-in-up"></div>
+		<div data-unitone-scroll-animation="fade-in-down"></div>`;
+	initScrollAnimationFeatures();
+
+	const observer = window.IntersectionObserver.mock.results[ 0 ].value;
+	const [ first, second, last ] = document.body.children;
+	notify(
+		[
+			{ target: first, isIntersecting: true },
+			{ target: second, isIntersecting: true },
+			{ target: last, isIntersecting: false },
+			{ target: first, isIntersecting: true },
+		],
+		observer
+	);
+	expect( first.dataset.unitoneScrollAnimation ).toBe( 'fade-in -fired' );
+	expect( second.dataset.unitoneScrollAnimation ).toBe( 'fade-in-up -fired' );
+	expect( last.dataset.unitoneScrollAnimation ).toBe( 'fade-in-down' );
+	expect( observer.unobserve ).toHaveBeenCalledWith( first );
+	expect( observer.unobserve ).toHaveBeenCalledWith( second );
+	expect( observer.unobserve ).not.toHaveBeenCalledWith( last );
+
+	notify( [ { target: last, isIntersecting: true } ], observer );
+	expect( last.dataset.unitoneScrollAnimation ).toBe( 'fade-in-down -fired' );
+	expect( observer.unobserve ).toHaveBeenCalledWith( last );
+} );
+
 const intersect = ( isIntersecting = true ) => {
 	notify( [ { target: target(), isIntersecting } ] );
 	jest.advanceTimersByTime( 20 );

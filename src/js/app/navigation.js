@@ -33,12 +33,10 @@ export default function initNavigation() {
 		return;
 	}
 
-	const refreshItem = ( { submenu, anchor } ) => {
-		if ( ! submenu?.isConnected || ! anchor?.isConnected ) {
-			return;
-		}
+	let openItems = [];
+	const hover = window.matchMedia( '(hover: hover)' );
 
-		const rect = anchor.getBoundingClientRect();
+	const updatePosition = ( { submenu, rect } ) => {
 		const top = `${ rect.y }px`;
 		const right = `${ rect.x + rect.width }px`;
 
@@ -53,46 +51,82 @@ export default function initNavigation() {
 		}
 	};
 
-	const refreshAll = () => {
+	const refresh = () => {
 		rafId = 0;
-		items.forEach( ( item ) => {
-			refreshItem( item );
-		} );
+		openItems
+			.filter( ( { submenu } ) => submenu.isConnected )
+			.map( ( { submenu, anchor } ) => ( {
+				submenu,
+				rect: anchor.getBoundingClientRect(),
+			} ) )
+			.forEach( updatePosition );
 	};
 
-	const scheduleRefreshAll = () => {
-		if ( rafId ) {
+	const scheduleRefresh = () => {
+		if ( rafId || ! openItems.length ) {
 			return;
 		}
 
-		rafId = window.requestAnimationFrame( refreshAll );
+		rafId = window.requestAnimationFrame( refresh );
 	};
 
-	navigations.forEach( ( navigation ) => {
-		navigation.addEventListener( 'wheel', scheduleRefreshAll, {
-			passive: true,
+	const syncOpenItems = () => {
+		openItems = items.filter( ( { submenu, anchor } ) => {
+			if ( anchor.closest( '.is-menu-open' ) ) {
+				return false;
+			}
+
+			if ( submenu.matches( '[aria-expanded="true"] ~ *' ) ) {
+				return true;
+			}
+
+			// Core CSS can reveal a submenu before the toggle changes.
+			return (
+				submenu.classList.contains(
+					'wp-block-navigation__submenu-container'
+				) &&
+				anchor.matches( '.has-child:not(.open-on-click)' ) &&
+				( ( hover.matches && anchor.matches( ':hover' ) ) ||
+					anchor.matches(
+						':not(.open-on-hover-click):focus-within'
+					) )
+			);
 		} );
-	} );
 
-	window.addEventListener( 'scroll', scheduleRefreshAll, {
-		passive: true,
-	} );
-	window.addEventListener( 'resize', scheduleRefreshAll, {
-		passive: true,
-	} );
+		// Position newly opened menus before the next paint, even inside a frame.
+		window.cancelAnimationFrame( rafId );
+		refresh();
+	};
 
-	const resizeObserver = new window.ResizeObserver( scheduleRefreshAll );
-	const observedElements = new Set( navigations );
+	// Capture scrolls from nested containers, including keyboard and touch scrolling.
+	window.addEventListener( 'scroll', scheduleRefresh, true );
+	window.addEventListener( 'resize', scheduleRefresh );
+	hover.addEventListener( 'change', syncOpenItems );
+
+	const resizeObserver = new window.ResizeObserver( scheduleRefresh );
+	const observer = new window.MutationObserver( syncOpenItems );
+	navigations.forEach( ( navigation ) => {
+		resizeObserver.observe( navigation );
+		navigation
+			.querySelectorAll( '.wp-block-navigation__responsive-container' )
+			.forEach( ( container ) => {
+				observer.observe( container, { attributeFilter: [ 'class' ] } );
+			} );
+	} );
 
 	items.forEach( ( { anchor } ) => {
-		if ( anchor ) {
-			observedElements.add( anchor );
+		resizeObserver.observe( anchor );
+		observer.observe( anchor, {
+			subtree: true,
+			attributeFilter: [ 'aria-expanded' ],
+		} );
+		if ( anchor.matches( '.has-child:not(.open-on-click)' ) ) {
+			anchor.addEventListener( 'mouseenter', syncOpenItems );
+			anchor.addEventListener( 'mouseleave', syncOpenItems );
+			anchor.addEventListener( 'focusin', syncOpenItems );
+			anchor.addEventListener( 'focusout', syncOpenItems );
 		}
 	} );
 
-	observedElements.forEach( ( element ) => {
-		resizeObserver.observe( element );
-	} );
-
-	scheduleRefreshAll();
+	syncOpenItems();
 }

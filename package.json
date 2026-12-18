@@ -105,7 +105,7 @@
 		"test:js:presets": "wp-scripts test-unit-jest --runInBand tests/preset.test.js",
 		"test:js:spacing": "wp-scripts test-unit-jest --runInBand tests/spacing-ui-direction.test.js",
 		"test:js:typography": "wp-scripts test-unit-jest --runInBand tests/text-overflow.test.js",
-		"test:js:navigation": "wp-scripts test-unit-jest --runInBand tests/navigation-pointer.test.js",
+		"test:js:navigation": "wp-scripts test-unit-jest --runInBand tests/navigation",
 		"test:js:animation": "wp-scripts test-unit-jest --runInBand tests/animation-motion.test.js",
 		"test:js:html": "wp-scripts test-unit-jest --runInBand tests/html-conversion.test.js",
 		"test:js": "run-s test:js:*",

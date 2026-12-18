@@ -26,6 +26,7 @@ beforeEach( () => {
 } );
 
 afterEach( () => {
+	jest.restoreAllMocks();
 	mediaQuery.matches = true;
 	changeMotion?.();
 	changeMotion = undefined;
@@ -154,6 +155,62 @@ it( 'resumes only visible targets when reduced motion is disabled', () => {
 	expect( target().firstElementChild.style.objectPosition ).not.toBe(
 		'20% 30%'
 	);
+} );
+
+it( 'measures all active blocks before writing positions and reuses settings on scroll', () => {
+	mediaQuery.matches = false;
+	const first = target();
+	const second = first.cloneNode( true );
+	document.body.appendChild( second );
+	first.innerHTML = '';
+	const readStyle = jest.spyOn( window, 'getComputedStyle' );
+	const measure = jest.spyOn( second, 'getBoundingClientRect' );
+	measure.mockImplementation( () => {
+		expect( first.style.transform ).toBe( 'rotate(5deg)' );
+		return { top: 0, height: 100 };
+	} );
+	initScrollAnimationFeatures();
+	notify( [
+		{ target: first, isIntersecting: true },
+		{ target: second, isIntersecting: true },
+	] );
+	jest.advanceTimersByTime( 20 );
+	expect( first.style.transform ).toMatch( /^translate3d/ );
+	measure.mockReturnValue( { top: 10, height: 100 } );
+	window.dispatchEvent( new window.Event( 'scroll' ) );
+	jest.advanceTimersByTime( 20 );
+	expect( measure ).toHaveBeenCalledTimes( 2 );
+	expect( readStyle ).toHaveBeenCalledTimes( 1 );
+
+	const write = jest.spyOn( second, 'setAttribute' );
+	intersect( false );
+	expect( write ).not.toHaveBeenCalled();
+} );
+
+it( 'refreshes speed and restores the previous positioning mode on resize and re-entry', () => {
+	mediaQuery.matches = false;
+	const block = target();
+	const image = block.firstElementChild;
+	jest.spyOn( block, 'getBoundingClientRect' ).mockReturnValue( {
+		top: window.innerHeight / 2,
+		height: 160,
+	} );
+	initScrollAnimationFeatures();
+	intersect();
+	expect( image.style.objectPosition ).toContain( '10px' );
+
+	image.style.objectFit = 'contain';
+	block.dataset.unitoneParallaxSpeed = '-4';
+	window.dispatchEvent( new window.Event( 'resize' ) );
+	jest.advanceTimersByTime( 20 );
+	expect( image.style.objectPosition ).toBe( '20% 30%' );
+	expect( block.style.transform ).toBe( 'translate3d(0, -20px, 0)' );
+
+	intersect( false );
+	image.style.objectFit = 'cover';
+	intersect();
+	expect( block.style.transform ).toBe( 'rotate(5deg)' );
+	expect( image.style.objectPosition ).toContain( '-20px' );
 } );
 
 it( 'supports the legacy motion preference change listener', () => {

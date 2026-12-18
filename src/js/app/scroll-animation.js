@@ -27,10 +27,13 @@ export default function initScrollAnimationFeatures() {
 		const mediaQuery = window.matchMedia(
 			'(prefers-reduced-motion: reduce)'
 		);
-		const originalStyles = new WeakMap(
+		const states = new WeakMap(
 			parallaxTargets.map( ( target ) => [
 				target,
 				{
+					target,
+					needsRefresh: true,
+					appliedCover: null,
 					transform: target.style.transform,
 					image:
 						target.children.length === 1
@@ -42,33 +45,39 @@ export default function initScrollAnimationFeatures() {
 			] )
 		);
 
-		const isCoverElement = ( target ) =>
-			'cover' ===
-			window.getComputedStyle( target ).getPropertyValue( 'object-fit' );
-
-		const updatePosition = ( target ) => {
-			const viewPortHeight = Math.max(
-				document.documentElement.clientHeight,
-				window.innerHeight || 0
-			);
-
+		const refreshSettings = ( state ) => {
+			const { target, image } = state;
 			const speed = parseInt(
 				target.getAttribute( 'data-unitone-parallax-speed' ) || 0,
 				10
 			);
+			state.speedFactor = 0.125 * ( speed * 0.5 );
+			state.covered =
+				!! image &&
+				'cover' === window.getComputedStyle( image ).objectFit;
+			state.needsRefresh = false;
+		};
 
-			const rect = target.getBoundingClientRect();
-			const speedFactor = 0.125 * ( speed * 0.5 );
-			const targetMidpoint = rect.top + rect.height / 2;
-			const distanceFromCenter = targetMidpoint - viewPortHeight / 2;
-			const translateY = distanceFromCenter * speedFactor;
+		const restorePosition = ( state ) => {
+			if ( state.appliedCover === null ) {
+				return;
+			}
+			if ( state.appliedCover ) {
+				state.image.style.objectPosition = state.objectPosition;
+			} else {
+				state.target.style.transform = state.transform;
+			}
+			state.appliedCover = null;
+		};
 
-			const isCoveredImageBlock =
-				1 === target.children.length &&
-				isCoverElement( target.children[ 0 ] );
-
-			if ( isCoveredImageBlock ) {
-				target.children[ 0 ].style.objectPosition = `50% calc(50% + ${ translateY }px)`;
+		const updatePosition = ( state ) => {
+			const { target, image, covered, translateY } = state;
+			if ( state.appliedCover !== covered ) {
+				restorePosition( state );
+				state.appliedCover = covered;
+			}
+			if ( covered ) {
+				image.style.objectPosition = `50% calc(50% + ${ translateY }px)`;
 				return;
 			}
 
@@ -80,13 +89,26 @@ export default function initScrollAnimationFeatures() {
 
 		const runParallax = () => {
 			scrollRafId = 0;
-			if ( mediaQuery.matches ) {
+			if ( mediaQuery.matches || ! activeParallaxTargets.size ) {
 				return;
 			}
 
-			activeParallaxTargets.forEach( ( target ) => {
-				updatePosition( target );
+			const viewportHeight = Math.max(
+				document.documentElement.clientHeight,
+				window.innerHeight || 0
+			);
+
+			// Measure every target before invalidating styles.
+			activeParallaxTargets.forEach( ( state ) => {
+				if ( state.needsRefresh ) {
+					refreshSettings( state );
+				}
+				const rect = state.target.getBoundingClientRect();
+				const distance =
+					rect.top + rect.height / 2 - viewportHeight / 2;
+				state.translateY = distance * state.speedFactor;
 			} );
+			activeParallaxTargets.forEach( updatePosition );
 		};
 
 		const onScroll = () => {
@@ -97,6 +119,13 @@ export default function initScrollAnimationFeatures() {
 			scrollRafId = window.requestAnimationFrame( runParallax );
 		};
 
+		const onResize = () => {
+			activeParallaxTargets.forEach( ( state ) => {
+				state.needsRefresh = true;
+			} );
+			onScroll();
+		};
+
 		const startListeners = () => {
 			if ( isListening ) {
 				return;
@@ -104,7 +133,7 @@ export default function initScrollAnimationFeatures() {
 
 			isListening = true;
 			window.addEventListener( 'scroll', onScroll, { passive: true } );
-			window.addEventListener( 'resize', onScroll, { passive: true } );
+			window.addEventListener( 'resize', onResize, { passive: true } );
 			document.addEventListener( 'touchmove', onScroll, {
 				passive: true,
 			} );
@@ -117,55 +146,58 @@ export default function initScrollAnimationFeatures() {
 
 			isListening = false;
 			window.removeEventListener( 'scroll', onScroll );
-			window.removeEventListener( 'resize', onScroll );
+			window.removeEventListener( 'resize', onResize );
 			document.removeEventListener( 'touchmove', onScroll );
 		};
 
-		const updateParallaxState = () => {
-			if ( mediaQuery.matches ) {
+		const syncListeners = () => {
+			if ( mediaQuery.matches || ! activeParallaxTargets.size ) {
 				stopListeners();
 				window.cancelAnimationFrame( scrollRafId );
 				scrollRafId = 0;
-				parallaxTargets.forEach( ( target ) => {
-					const original = originalStyles.get( target );
-					// Restore authored positions instead of leaving the last parallax offset.
-					target.style.transform = original.transform;
-					if ( original.image ) {
-						original.image.style.objectPosition =
-							original.objectPosition;
-					}
-					target.setAttribute( 'data-unitone-parallax', 'enable' );
-				} );
 				return;
 			}
+			startListeners();
+			onScroll();
+		};
 
-			parallaxTargets.forEach( ( target ) =>
-				target.setAttribute(
-					'data-unitone-parallax',
-					activeParallaxTargets.has( target ) ? 'enable' : 'disable'
-				)
-			);
-			if ( activeParallaxTargets.size ) {
-				startListeners();
-				onScroll();
-			} else {
-				stopListeners();
+		const updateVisibility = ( state ) => {
+			const value =
+				mediaQuery.matches || activeParallaxTargets.has( state )
+					? 'enable'
+					: 'disable';
+			if (
+				state.target.getAttribute( 'data-unitone-parallax' ) !== value
+			) {
+				state.target.setAttribute( 'data-unitone-parallax', value );
 			}
+		};
+
+		const updateParallaxState = () => {
+			parallaxTargets.forEach( ( target ) => {
+				const state = states.get( target );
+				state.needsRefresh = true;
+				if ( mediaQuery.matches ) {
+					restorePosition( state );
+				}
+				updateVisibility( state );
+			} );
+			syncListeners();
 		};
 
 		const observer = new IntersectionObserver(
 			( entries ) => {
 				entries.forEach( ( entry ) => {
-					const target = entry.target;
-
+					const state = states.get( entry.target );
 					if ( entry.isIntersecting ) {
-						activeParallaxTargets.add( target );
-						return;
+						state.needsRefresh = true;
+						activeParallaxTargets.add( state );
+					} else {
+						activeParallaxTargets.delete( state );
 					}
-
-					activeParallaxTargets.delete( target );
+					updateVisibility( state );
 				} );
-				updateParallaxState();
+				syncListeners();
 			},
 			{
 				rootMargin: '200px 0px',

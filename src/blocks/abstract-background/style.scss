@@ -7,52 +7,25 @@
 	background-repeat: no-repeat;
 	background-size: cover;
 
-	&--src\:mountain-1 {
-		background-image: url(./img/mountain-1.svg);
-	}
-
-	&--src\:mountain-2 {
-		background-image: url(./img/mountain-2.svg);
-	}
-
-	&--src\:mountain-3 {
-		background-image: url(./img/mountain-3.svg);
-	}
-
-	&--src\:curve-1 {
-		background-image: url(./img/curve-1.svg);
-	}
-
-	&--src\:blob-1 {
-		background-image: url(./img/blob-1.svg);
-	}
-
-	&--src\:blob-2 {
-		background-image: url(./img/blob-2.svg);
-	}
-
-	&--src\:seaweed-1 {
-		background-image: url(./img/seaweed-1.svg);
-	}
-
-	&--src\:mesh-1 {
-		background-image: url(./img/mesh-1.svg);
-	}
-
-	&--src\:mesh-2 {
-		background-image: url(./img/mesh-2.svg);
-	}
-
-	&--src\:mesh-3 {
-		background-image: url(./img/mesh-3.svg);
-	}
-
-	&--src\:mesh-4 {
-		background-image: url(./img/mesh-4.svg);
-	}
-
-	&--src\:mesh-5 {
-		background-image: url(./img/mesh-5.svg);
+	// Keep the relative URLs for the SVG files copied by blocks:img.
+	@each $src in (
+		mountain-1,
+		mountain-2,
+		mountain-3,
+		curve-1,
+		blob-1,
+		blob-2,
+		seaweed-1,
+		mesh-1,
+		mesh-2,
+		mesh-3,
+		mesh-4,
+		mesh-5
+	) {
+		&--src\:#{$src} {
+			/*! webpackIgnore: true */
+			background-image: url(./img/#{$src}.svg);
+		}
 	}
 
 	&__filter,
